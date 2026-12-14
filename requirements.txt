@@ -1,0 +1,5 @@
+dlib-bin
+opencv-python
+numpy
+pillow
+matplotlib

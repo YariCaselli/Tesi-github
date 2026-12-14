@@ -1,0 +1,5 @@
+gruppo,immagini_valutate,un_solo_volto,segnalate_come_sospette,percentuale_segnalate
+gruppo1_stylegan,200,200,200,100.0
+gruppo2_reali_lfw,200,186,0,0.0
+gruppo3_reali_ffhq,200,197,194,97.0
+gruppo4_stylegan_ritagliati,200,200,145,72.5

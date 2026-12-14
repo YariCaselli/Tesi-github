@@ -1,0 +1,7 @@
+data esecuzione: 2026-11-23T16:30:28
+python 3.14.0, dlib 20.0.1, opencv 5.0.0, numpy 2.3.5
+metodo: GANEyeDistance di Yang, Singh e Menczer (2024), come in github.com/osome-iu/fake_gan_accounts (ganed/__init__.py)
+modello: shape_predictor_5_face_landmarks.dat, sha256 c4b1e9804792707d3a405c2c16a80a20269e6675021f64a41d30fffafbc41888
+posizione attesa: occhio sinistro (0.3808205078125, 0.4770548828125), occhio destro (0.6152169921875, 0.4771314453125)
+soglia: GANEyeDistance < 0.02
+ingrandimenti gruppo 4: [1.05, 1.1, 1.15, 1.2]

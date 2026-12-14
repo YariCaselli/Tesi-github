@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Se usi questo codice, cita la tesi e il repository."
+title: "GANEyeDistance - replica per la tesi di laurea"
+authors:
+  - family-names: Caselli
+    given-names: Yari
+date-released: 2026-12-14
+license: MIT
