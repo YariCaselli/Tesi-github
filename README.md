@@ -1,21 +1,14 @@
 # GANEyeDistance - replica per la tesi di laurea
 
-Questo repository contiene lo script, i parametri e i risultati dell'esperimento descritto nel paragrafo 4.3 della tesi di laurea triennale
+Script e dati dell'esperimento descritto nel paragrafo 4.3 della mia tesi di laurea triennale, "La verifica forense dell'autenticità dei contenuti digitali visivi nell'era della disinformazione e dell'intelligenza artificiale", Università degli Studi di Milano.
 
-> Yari Caselli, *La verifica forense dell'autenticità dei contenuti digitali visivi nell'era della disinformazione e dell'intelligenza artificiale*, Università degli Studi di Milano.
+Lo script applica a un dataset di prova la GANEyeDistance di Yang, Singh e Menczer (2024), un controllo sulla posizione degli occhi pensato per riconoscere i volti generati da StyleGAN. Nella tesi è riportata solo la funzione principale (Listato 4.1); il repository contiene il codice completo, le immagini usate e i risultati.
 
-Lo script replica su un piccolo dataset di prova il controllo della posizione degli occhi proposto da Yang, Singh e Menczer (2024) per individuare i volti generati da StyleGAN, la GANEyeDistance, e ne misura i falsi allarmi e i volti che sfuggono al controllo. Nella tesi è riportata solo la parte centrale del codice (Listato 4.1); qui si trovano il codice completo e tutti i dati necessari a ripetere l'esperimento.
+## Metodo
 
-## L'idea in breve
+Le immagini di FFHQ, il dataset su cui è addestrato StyleGAN, sono allineate in modo automatico, e per questo nei volti generati gli occhi cadono quasi sempre nello stesso punto dell'immagine. Seguendo l'implementazione degli autori, per ogni immagine lo script cerca il volto con il rilevatore di dlib, ricava il centro di ciascun occhio dal modello a cinque punti (punto medio tra i due angoli), normalizza le coordinate rispetto a larghezza e altezza dell'immagine e calcola la somma delle distanze dei due occhi dalla posizione attesa, divisa per 2 volte la radice di 2.
 
-Le foto del dataset FFHQ, su cui è addestrato StyleGAN, sono state allineate e ritagliate in modo automatico, e il generatore riproduce questa regolarità: nei volti che crea gli occhi si trovano quasi sempre nello stesso punto dell'immagine. Per ogni immagine lo script:
-
-1. apre la foto e cerca il volto con il rilevatore di dlib;
-2. individua i cinque punti di riferimento del volto e prende come centro di ciascun occhio il punto a metà tra i suoi due angoli;
-3. esprime la posizione dei due centri in proporzione alla larghezza e all'altezza dell'immagine;
-4. somma le distanze dei due occhi dalla posizione attesa e divide per 2√2, così che il valore resti tra 0 e 1.
-
-Se il risultato è minore di 0,02 l'immagine viene segnalata come sospetta. Se nell'immagine non c'è un volto o ce n'è più di uno, la GANEyeDistance vale 1 e l'immagine non viene segnalata. Posizione attesa e soglia sono quelle fissate dagli autori e non sono state tarate sul dataset di prova.
+Un'immagine è segnalata come sospetta se il valore è minore di 0,02. Se non viene trovato alcun volto, o ne viene trovato più di uno, il valore è 1 e l'immagine non è segnalata. La posizione attesa e la soglia sono quelle indicate dagli autori e non sono state modificate.
 
 ## Risultati
 
@@ -26,52 +19,48 @@ Se il risultato è minore di 0,02 l'immagine viene segnalata come sospetta. Se n
 | 3 - foto reali FFHQ allineate | 200 | 197 | 194 | 97,0 |
 | 4 - volti StyleGAN ingranditi | 200 | 200 | 145 | 72,5 |
 
-Il metodo segnala tutti i volti generati e nessuna foto di LFW, ma anche quasi tutte le foto reali di FFHQ, perché misura l'allineamento del volto e non la sua origine. Già un ingrandimento del 15-20% basta a far sfuggire una parte dei volti generati. La sensibilità alla soglia è in `risultati_yang/tabella_sensibilita.csv`, i valori di ogni singola immagine in `risultati_yang/risultati_per_immagine.csv`.
+Nei gruppi 2 e 3 le immagini segnalate sono falsi allarmi; nel gruppo 4 sono errori le immagini non segnalate. Il metodo riconosce tutti i volti generati e nessuna foto di LFW, ma segnala anche quasi tutte le foto reali di FFHQ, dato che misura l'allineamento del volto e non la sua origine. Un ingrandimento del 15-20% è sufficiente perché una parte dei volti generati non venga segnalata. I valori delle singole immagini sono in `risultati_yang/risultati_per_immagine.csv`, i risultati con soglie diverse in `risultati_yang/tabella_sensibilita.csv`.
 
 ![Distribuzione della GANEyeDistance](risultati_yang/istogramma_gan_eye_distance.png)
 
-## Contenuto del repository
+## Contenuto
 
 ```
-analizza_occhi_yang.py      script completo
-avvia_yang.bat              avvio su Windows (installa le librerie e lancia lo script)
-requirements.txt            librerie Python necessarie
-dataset/                    le 800 immagini di prova e i registri degli hash (vedi dataset/README.md)
-modelli/                    modello di dlib a cinque punti usato nella tesi (se manca, lo script lo scarica)
-risultati_yang/             risultati dell'esecuzione del 23/11/2026 usati nella tesi
+analizza_occhi_yang.py      script
+avvio_rapido_windows.bat    avvio facoltativo su Windows
+requirements.txt            librerie necessarie
+dataset/                    800 immagini di prova e registri degli hash (vedi dataset/README.md)
+modelli/                    modello dlib a cinque punti
+risultati_yang/             risultati dell'esecuzione del 23/11/2026 riportata nella tesi
 ```
 
-I file in `risultati_yang/` sono quelli prodotti dall'esecuzione riportata nella tesi, senza modifiche. Lo script è identico alla versione che li ha prodotti.
+## Esecuzione
 
-## Come ripetere l'esperimento
-
-1. Installare Python 3 (la tesi usa Python 3.14.0, dlib 20.0.1, OpenCV 5.0.0, NumPy 2.3.5).
-2. Scaricare il repository (pulsante "Code" e poi "Download ZIP") ed estrarlo.
-3. Su Windows fare doppio clic su `avvia_yang.bat`; su altri sistemi:
+Per la tesi sono stati usati Python 3.14.0, dlib 20.0.1, OpenCV 5.0.0 e NumPy 2.3.5. Lo script si esegue con:
 
 ```
 pip install -r requirements.txt
 python analizza_occhi_yang.py
 ```
 
-Lo script controlla prima gli hash delle immagini con il registro `dataset/registro_hash.csv`, crea il gruppo 4 se non esiste già, scarica il modello di dlib a cinque punti, calcola la GANEyeDistance per ogni immagine e salva tabelle, parametri e grafici nella cartella `risultati_yang`.
+Il primo comando installa le librerie non incluse in Python (dlib, OpenCV, NumPy, Pillow e matplotlib). Per comodità ho aggiunto anche `avvio_rapido_windows.bat`, che su Windows fa le stesse operazioni con un doppio clic: controlla che Python sia installato, installa le librerie e avvia lo script.
 
-Il modello usato nella tesi è `shape_predictor_5_face_landmarks.dat`, scaricato da dlib.net, con hash SHA-256:
+Lo script verifica gli hash delle immagini con `dataset/registro_hash.csv`, crea il gruppo 4 se non è presente, scarica il modello di dlib se manca, calcola la GANEyeDistance e salva tabelle, parametri e grafici in `risultati_yang`. Il modello usato nella tesi è `shape_predictor_5_face_landmarks.dat` (dlib.net), con SHA-256:
 
 ```
 c4b1e9804792707d3a405c2c16a80a20269e6675021f64a41d30fffafbc41888
 ```
 
-Se l'hash registrato in `risultati_yang/parametri.txt` dopo una nuova esecuzione è diverso, il modello non è lo stesso usato nella tesi.
+L'hash del modello viene riportato anche in `risultati_yang/parametri.txt`, così da poter verificare che sia lo stesso.
 
 ## Limiti
 
-Le immagini generate provengono tutte dalla prima versione di StyleGAN e sono ridotte a 256 × 256 pixel, l'ingrandimento centrato del gruppo 4 sposta gli occhi in modo più regolare di un ritaglio fatto a mano, e la posizione attesa è stata calcolata dagli autori su volti di generated.photos e non sullo stesso generatore usato qui. I numeri non sono quindi generalizzabili e servono a verificare in pratica i due problemi già descritti in letteratura: i falsi allarmi sulle foto reali allineate e i volti ingranditi che sfuggono al controllo (Ricker et al., 2024). Il metodo va usato soltanto come primo filtro, insieme ad altri controlli.
+I volti generati provengono tutti dalla prima versione di StyleGAN e sono ridotti a 256x256 pixel; l'ingrandimento del gruppo 4 è centrato e quindi più regolare di un ritaglio manuale; la posizione attesa è stata calcolata dagli autori su volti di generated.photos, non sul generatore usato qui. I risultati non sono generalizzabili, ma confermano i due problemi già segnalati in letteratura (Ricker et al., 2024): i falsi allarmi sulle foto reali allineate e i volti ingranditi non riconosciuti. Il metodo è utilizzabile solo come primo filtro, insieme ad altri controlli.
 
 ## Riferimenti
 
 - Yang, K.-C., Singh, D., e Menczer, F. (2024). Characteristics and prevalence of fake social media profiles with AI-generated faces. *Journal of Online Trust and Safety*, 2(4). https://doi.org/10.54501/jots.v2i4.197
-- Observatory on Social Media. fake_gan_accounts (implementazione degli autori, file `ganed/__init__.py`). https://github.com/osome-iu/fake_gan_accounts
+- Observatory on Social Media. fake_gan_accounts (file `ganed/__init__.py`). https://github.com/osome-iu/fake_gan_accounts
 - Ricker, J., Assenmacher, D., Holz, T., Fischer, A., e Quiring, E. (2024). AI-generated faces in the real world: A large-scale case study of Twitter profile images. *RAID '24*. https://doi.org/10.1145/3678890.3678922
 - Karras, T., Laine, S., e Aila, T. (2019). A style-based generator architecture for generative adversarial networks. https://arxiv.org/abs/1812.04948
 - NVIDIA. Flickr-Faces-HQ Dataset (FFHQ). https://github.com/NVlabs/ffhq-dataset
@@ -80,4 +69,4 @@ Le immagini generate provengono tutte dalla prima versione di StyleGAN e sono ri
 
 ## Licenza
 
-Il codice è distribuito con licenza MIT (vedi `LICENSE`). La licenza MIT riguarda soltanto il codice: le immagini nella cartella `dataset` sono un piccolo sottoinsieme di dataset pubblicati da terzi, ridistribuito solo per permettere la verifica dei risultati della tesi, a fini di studio e non commerciali, e restano soggette alle licenze dei dataset di origine indicate in `dataset/README.md`.
+Il codice è distribuito con licenza MIT (vedi `LICENSE`). La licenza non si applica alle immagini in `dataset/`, che sono un sottoinsieme di dataset di terzi, ridistribuito a soli fini di studio per consentire la verifica dei risultati, e restano soggette alle licenze originali indicate in `dataset/README.md`.

@@ -1,27 +1,10 @@
 """
 analizza_occhi_yang.py
-Replica, su un dataset di prova, il rilevamento dei volti generati da StyleGAN basato sulla
-posizione degli occhi: la GANEyeDistance di Yang, Singh e Menczer (2024), paragrafo 4.3 della tesi.
+Replica della GANEyeDistance di Yang, Singh e Menczer (2024) su un dataset di prova
+(paragrafo 4.3 della tesi). Il calcolo segue l'implementazione degli autori
+(github.com/osome-iu/fake_gan_accounts, ganed/__init__.py), chiamando direttamente dlib.
 
-Il calcolo segue l'implementazione pubblicata dagli autori
-(github.com/osome-iu/fake_gan_accounts, file ganed/__init__.py), scritta qui direttamente con dlib:
-  - immagine aperta in RGB; volto cercato con il rilevatore HOG di dlib (un ingrandimento);
-  - landmark con il modello a 5 punti di dlib; il centro di ogni occhio è il punto medio dei suoi
-    due angoli (punti 2-3: occhio a sinistra nell'immagine; punti 0-1: occhio a destra);
-  - coordinate divise per larghezza e altezza dell'immagine;
-  - posizione attesa degli occhi fissata dagli autori;
-  - GANEyeDistance = (distanza occhio sinistro + distanza occhio destro) / (2 * radice di 2),
-    pari a 1 se nell'immagine non c'è un volto o ce n'è più di uno;
-  - immagine segnalata come sospetta se la GANEyeDistance è minore di 0,02.
-
-Passaggi dello script:
-  1. controlla che le immagini siano identiche a quelle registrate (registri degli hash);
-  2. se manca, crea il gruppo 4 (volti del gruppo 1 ingranditi del 5, 10, 15 o 20%);
-  3. scarica, se manca, il modello di dlib a 5 punti;
-  4. calcola la GANEyeDistance per ogni immagine e conta le immagini segnalate per gruppo;
-  5. salva tabelle, parametri e grafici nella cartella "risultati_yang".
-
-Uso:  avvia_yang.bat   (oppure:  python analizza_occhi_yang.py)
+Uso:  python analizza_occhi_yang.py   (su Windows anche: avvio_rapido_windows.bat)
 """
 
 import bz2
@@ -87,7 +70,7 @@ def sha256(percorso):
         return hashlib.sha256(f.read()).hexdigest()
 
 
-# ------------------------------------------------------------------ 1. integrità del dataset
+# ------------------------------------------------------------------ integrità del dataset
 def verifica_registro(registro):
     """Confronta ogni file elencato nel registro con il suo hash. Restituisce il numero di differenze."""
     diversi = 0
@@ -100,7 +83,7 @@ def verifica_registro(registro):
     return diversi
 
 
-# ------------------------------------------------------------------ 2. gruppo 4
+# ------------------------------------------------------------------ gruppo 4
 def crea_gruppo4():
     """Ritaglia il centro di ogni volto del gruppo 1 e lo riporta alla dimensione originale
     (ingrandimento leggero, come descritto da Ricker et al., 2024, p. 18)."""
@@ -127,7 +110,7 @@ def crea_gruppo4():
     print(f"  gruppo 4 creato: {len(righe)} immagini, hash registrati in {os.path.basename(REGISTRO_G4)}")
 
 
-# ------------------------------------------------------------------ 3. modello
+# ------------------------------------------------------------------ modello
 def scarica_modello():
     if os.path.exists(MODELLO):
         return
@@ -139,7 +122,7 @@ def scarica_modello():
         f.write(dati)
 
 
-# ------------------------------------------------------------------ 4. GANEyeDistance
+# ------------------------------------------------------------------ GANEyeDistance
 def leggi_rgb(percorso):
     """Come face_recognition.load_image_file: apertura con PIL e conversione in RGB."""
     with Image.open(percorso) as im:
@@ -213,7 +196,7 @@ def main():
     print(f"\nRisultati salvati nella cartella: {RISULTATI}")
 
 
-# ------------------------------------------------------------------ 5. risultati
+# ------------------------------------------------------------------ risultati
 def salva_tabelle(righe, riepilogo):
     with open(os.path.join(RISULTATI, "risultati_per_immagine.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -252,9 +235,6 @@ def salva_tabelle(righe, riepilogo):
     print("\n  gruppo                         valutate  1 volto  segnalate      %")
     for g, t, v, s, p in riepilogo:
         print(f"  {g:30s} {t:8d} {v:8d} {s:10d} {p:6.1f}")
-    print("\n  Lettura: nel gruppo 1 le segnalate sono volti generati riconosciuti; nei gruppi 2 e 3")
-    print("  sono falsi allarmi; nel gruppo 4 le NON segnalate sono volti generati sfuggiti al controllo.")
-    print("  Come in Yang et al., un'immagine senza volto o con più volti vale 1 e non è segnalata.")
     print("\n  Sensibilità alla soglia (segnalate / immagini valutate):")
     print("  soglia   " + "  ".join(g.split("_")[0] for g in GRUPPI))
     for riga in tabella:
@@ -307,7 +287,7 @@ if __name__ == "__main__":
             codice = 1
     except BaseException:
         import traceback
-        print("\nERRORE durante l'esecuzione. Copia il testo qui sotto e mandalo:\n")
+        print("\nERRORE durante l'esecuzione:\n")
         traceback.print_exc()
         codice = 1
     pausa()
